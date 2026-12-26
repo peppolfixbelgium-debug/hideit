@@ -1,6 +1,9 @@
+import { billing, billingIdentityLine } from "./config/billing";
 import { Logo } from "./components/Logo";
 
 export function PrivacyPage() {
+  const identity = billingIdentityLine();
+
   return (
     <div className="min-h-screen bg-mist text-midnight">
       <header className="border-b border-slate-200 bg-white">
@@ -9,8 +12,11 @@ export function PrivacyPage() {
             <Logo className="h-8 w-8" />
             <span className="font-display font-semibold">HideIt</span>
           </a>
-          <a href="/" className="text-sm text-indigo">
-            Back to home
+          <a
+            href="/"
+            className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-indigo"
+          >
+            Back to HideIt
           </a>
         </div>
       </header>
@@ -33,8 +39,8 @@ export function PrivacyPage() {
             <p className="mt-2">
               When you hide something, HideIt saves a local note for that website: which part of
               the page to hide, a short label, and whether the rule is on. It also stores your
-              theme preference and whether HideIt is turned on. This information stays in the
-              browser on your computer.
+              theme preference, whether HideIt is turned on, and an optional Pro license key if
+              you enter one. This information stays in the browser on your computer.
             </p>
           </section>
           <section>
@@ -55,6 +61,15 @@ export function PrivacyPage() {
             </p>
           </section>
           <section>
+            <h2 className="font-display text-xl font-semibold text-midnight">Network activity</h2>
+            <p className="mt-2">
+              HideIt does not send analytics or tracking requests. The free extension does not
+              contact a HideIt server. If you choose to activate a Pro license, HideIt contacts
+              the license service only after you click Activate License, and only to confirm that
+              key.
+            </p>
+          </section>
+          <section>
             <h2 className="font-display text-xl font-semibold text-midnight">Pro features</h2>
             <p className="mt-2">
               Optional Pro tools such as cloud sync are not active in this version. If they launch
@@ -72,12 +87,22 @@ export function PrivacyPage() {
           <section>
             <h2 className="font-display text-xl font-semibold text-midnight">Contact</h2>
             <p className="mt-2">
-              Questions about this policy can be sent through the HideIt project page linked from
-              the install section of the website.
+              {billing.billingEmail
+                ? `Questions about this policy can be sent to ${billing.billingEmail}.`
+                : "Questions about this policy can be sent through the HideIt project page linked from the install section of the website."}
+              {identity ? ` ${identity}.` : ""}
             </p>
           </section>
         </div>
       </main>
+      <footer className="border-t border-slate-200 py-8">
+        <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 text-sm text-slate-500">
+          <a href="/" className="font-medium text-indigo">
+            Back to HideIt
+          </a>
+          {identity ? <p>{identity}</p> : null}
+        </div>
+      </footer>
     </div>
   );
 }

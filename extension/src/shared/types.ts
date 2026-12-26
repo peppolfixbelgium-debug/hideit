@@ -18,6 +18,8 @@ export interface Settings {
   enabled: boolean;
   theme: ThemePreference;
   licenseKey: string;
+  proUnlocked: boolean;
+  licenseInstanceId: string;
 }
 
 export interface StorageShape {
@@ -29,6 +31,8 @@ export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   theme: "system",
   licenseKey: "",
+  proUnlocked: false,
+  licenseInstanceId: "",
 };
 
 export type HideItMessage =

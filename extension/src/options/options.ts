@@ -13,6 +13,7 @@ import {
   getSites,
   setSettings,
 } from "../shared/storage";
+import { activateLicense, getProCheckoutUrl, isLiveLicensingConfigured } from "../shared/licensing";
 import { applyTheme, watchSystemTheme } from "../shared/theme";
 import type { SiteState, ThemePreference } from "../shared/types";
 
@@ -65,6 +66,8 @@ async function render(): Promise<void> {
   stopWatchingTheme = watchSystemTheme(settings.theme, () => applyTheme(settings.theme));
 
   const siteList = Object.values(sites).sort((a, b) => a.hostname.localeCompare(b.hostname));
+  const checkoutUrl = getProCheckoutUrl();
+  const liveLicensing = isLiveLicensingConfigured();
 
   app.innerHTML = `
     <header class="mb-8 flex items-center gap-3">
@@ -114,9 +117,16 @@ async function render(): Promise<void> {
     <section class="rounded-3xl border border-indigo/30 bg-gradient-to-br from-indigo/10 to-emerald/10 p-5">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="font-display text-lg font-semibold">HideIt Pro</h2>
-        <span class="rounded-full bg-indigo px-3 py-1 text-xs font-semibold text-white">Coming soon</span>
+        <span class="rounded-full bg-indigo px-3 py-1 text-xs font-semibold text-white">${
+          settings.proUnlocked ? "Unlocked" : liveLicensing ? "Pro" : "Coming soon"
+        }</span>
       </div>
       <p class="mb-4 text-sm text-slate-600 dark:text-slate-300">Optional extras for people who want more control. Free HideIt stays fully useful without them.</p>
+      ${
+        checkoutUrl
+          ? `<a href="${escapeHtml(checkoutUrl)}" target="_blank" rel="noreferrer" class="mb-4 inline-flex rounded-xl bg-indigo px-4 py-2 text-sm font-semibold text-white">Get Pro</a>`
+          : ""
+      }
       <div class="grid gap-3 md:grid-cols-2">
         <div class="rounded-2xl bg-white/80 p-4 text-sm dark:bg-slate-900/70">
           <span class="mb-1 block font-medium">Cloud sync</span>
@@ -147,9 +157,13 @@ async function render(): Promise<void> {
       </div>
       <form id="license-form" class="mt-4 flex flex-col gap-2 sm:flex-row">
         <input id="license-key" value="${escapeHtml(settings.licenseKey)}" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" placeholder="License key" />
-        <button class="rounded-xl bg-midnight px-4 py-2 text-sm font-semibold text-white dark:bg-indigo">Check key</button>
+        <button class="rounded-xl bg-midnight px-4 py-2 text-sm font-semibold text-white dark:bg-indigo">Activate License</button>
       </form>
-      <p id="license-status" class="mt-2 text-xs text-slate-500">Pro unlock is a placeholder in this version.</p>
+      <p id="license-status" class="mt-2 text-xs text-slate-500">${
+        settings.proUnlocked
+          ? "Pro is unlocked on this device."
+          : "HideIt contacts the license service only after you click Activate License."
+      }</p>
     </section>
   `;
 
@@ -194,16 +208,18 @@ async function render(): Promise<void> {
     event.preventDefault();
     const input = document.querySelector<HTMLInputElement>("#license-key");
     const status = document.querySelector("#license-status");
+    const button = document.querySelector<HTMLButtonElement>("#license-form button");
     const key = input?.value.trim() ?? "";
-    await setSettings({ licenseKey: key });
-    if (!status) return;
-    if (/^HIDEIT-PRO-[A-Z0-9]{8}$/.test(key)) {
-      status.textContent = "This preview cannot activate Pro yet. Your key was saved on this device only.";
-    } else if (!key) {
-      status.textContent = "Enter a license key to preview unlock.";
-    } else {
-      status.textContent = "That key format is not recognized. Pro remains locked.";
-    }
+    if (button) button.disabled = true;
+    if (status) status.textContent = "Checking your license…";
+    const result = await activateLicense(key);
+    await setSettings({
+      licenseKey: result.key,
+      proUnlocked: result.ok,
+      licenseInstanceId: result.instanceId,
+    });
+    if (button) button.disabled = false;
+    if (status) status.textContent = result.message;
   });
 }
 

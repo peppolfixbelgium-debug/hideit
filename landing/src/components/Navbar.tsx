@@ -1,3 +1,4 @@
+import { billing, hasChromeStoreUrl } from "../config/billing";
 import { Logo } from "./Logo";
 
 const links = [
@@ -23,10 +24,10 @@ export function Navbar() {
           ))}
         </nav>
         <a
-          href="#install"
+          href={hasChromeStoreUrl() ? billing.chromeStoreUrl : "#install"}
           className="rounded-full bg-indigo px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-soft"
         >
-          Get HideIt
+          {hasChromeStoreUrl() ? "Add to Chrome" : "Get HideIt"}
         </a>
       </div>
     </header>

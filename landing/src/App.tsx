@@ -2,8 +2,25 @@ import { Footer } from "./components/Footer";
 import { HeroDemo } from "./components/HeroDemo";
 import { Logo } from "./components/Logo";
 import { Navbar } from "./components/Navbar";
+import { billing, hasChromeStoreUrl, hasProCheckoutUrl } from "./config/billing";
 
 const GITHUB_URL = "https://github.com/peppolfixbelgium-debug/hideit";
+
+function StoreCta({ className }: { className: string }) {
+  if (hasChromeStoreUrl()) {
+    return (
+      <a href={billing.chromeStoreUrl} className={className}>
+        Add to Chrome
+      </a>
+    );
+  }
+
+  return (
+    <a href="#install" className={className}>
+      Get HideIt for Chrome
+    </a>
+  );
+}
 
 export default function App() {
   return (
@@ -26,12 +43,7 @@ export default function App() {
               the same site stays clean — without sending your choices anywhere else.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#install"
-                className="rounded-full bg-indigo px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-soft"
-              >
-                Get HideIt for Chrome
-              </a>
+              <StoreCta className="rounded-full bg-indigo px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-soft" />
               <a
                 href="#features"
                 className="rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5"
@@ -128,7 +140,9 @@ export default function App() {
               </ul>
             </article>
             <article className="rounded-[28px] bg-midnight p-8 text-mist">
-              <p className="text-sm font-semibold text-indigo-soft">Pro · Coming soon</p>
+              <p className="text-sm font-semibold text-indigo-soft">
+                {hasProCheckoutUrl() ? "Pro" : "Pro · Coming soon"}
+              </p>
               <h3 className="mt-2 font-display text-3xl font-semibold">Optional extras</h3>
               <p className="mt-2 text-sm text-slate-300">For people who want more control later. Strictly opt-in.</p>
               <ul className="mt-6 space-y-3 text-sm text-slate-200">
@@ -138,6 +152,16 @@ export default function App() {
                 <li>Site profiles such as Reading Mode and Work Mode</li>
                 <li>Simple license key unlock</li>
               </ul>
+              {hasProCheckoutUrl() ? (
+                <a
+                  href={billing.proCheckoutUrl}
+                  className="mt-6 inline-flex rounded-full bg-indigo px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-soft"
+                >
+                  Get Pro
+                </a>
+              ) : (
+                <p className="mt-6 text-sm text-slate-300">Pro launching soon</p>
+              )}
             </article>
           </div>
         </div>
@@ -152,17 +176,28 @@ export default function App() {
               Hide banners, popups, and sidebars with a click. Your choices stay on your device.
             </p>
             <span className="mt-5 inline-flex rounded-full bg-indigo/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo">
-              Chrome Web Store — Coming Soon
+              {hasChromeStoreUrl() ? "Chrome Web Store" : "Chrome Web Store — Coming Soon"}
             </span>
             <div className="mt-6">
-              <button
-                type="button"
-                disabled
-                className="cursor-not-allowed rounded-full bg-slate-200 px-6 py-3 text-sm font-semibold text-slate-500"
-              >
-                Add to Chrome
-              </button>
-              <p className="mt-2 text-sm text-slate-500">Available soon on the Chrome Web Store</p>
+              {hasChromeStoreUrl() ? (
+                <a
+                  href={billing.chromeStoreUrl}
+                  className="inline-flex rounded-full bg-indigo px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-soft"
+                >
+                  Add to Chrome
+                </a>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled
+                    className="cursor-not-allowed rounded-full bg-slate-200 px-6 py-3 text-sm font-semibold text-slate-500"
+                  >
+                    Add to Chrome
+                  </button>
+                  <p className="mt-2 text-sm text-slate-500">Available soon on the Chrome Web Store</p>
+                </>
+              )}
             </div>
             <details className="mx-auto mt-8 max-w-md rounded-2xl bg-mist px-4 py-3 text-left text-sm text-slate-600">
               <summary className="cursor-pointer font-medium text-midnight">Open-source core</summary>
@@ -185,7 +220,7 @@ export default function App() {
             in your browser. HideIt does not build a profile of the pages you read, and the free
             product does not send your hide list to a company server.
           </p>
-          <a href="/privacy.html" className="mt-4 inline-flex text-sm font-semibold text-indigo">
+          <a href="/privacy" className="mt-4 inline-flex text-sm font-semibold text-indigo">
             Read the full privacy policy
           </a>
         </div>

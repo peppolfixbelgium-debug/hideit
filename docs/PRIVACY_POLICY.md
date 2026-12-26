@@ -18,7 +18,7 @@ HideIt stores the following in your browser:
 - Whether hiding is paused for a site
 - Whether HideIt is enabled
 - Your theme preference (system, light, or dark)
-- An optional Pro license key field, stored only on the device if you type one
+- An optional Pro license key and unlock state, stored only on the device if you enter one
 
 This information is kept in Chrome’s local extension storage on your computer.
 
@@ -32,7 +32,11 @@ HideIt does not collect:
 - A history of the pages you visit
 - The text or contents of the pages you hide elements on, beyond the short local label used in the HideIt list
 
-The free product makes no external network calls.
+## Network activity
+
+HideIt does not send analytics or tracking requests. The free extension does not contact a HideIt server.
+
+If you choose to activate a Pro license, HideIt contacts the license service only after you click **Activate License**, and only to confirm that key. No license request is made in the background.
 
 ## Why HideIt needs access to websites
 
@@ -57,8 +61,11 @@ You can:
 - Turn individual rules off or delete them
 - Clear one site or every site from Settings
 - Turn HideIt off without deleting saved rules
+- Skip Pro activation
 - Uninstall the extension, which removes the local data stored with it
 
 ## Contact
 
 Privacy questions can be sent through the HideIt project page: https://github.com/peppolfixbelgium-debug/hideit
+
+If a billing contact email is published on the HideIt website, you can also use that address.

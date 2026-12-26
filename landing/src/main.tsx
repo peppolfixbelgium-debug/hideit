@@ -9,9 +9,13 @@ import "@fontsource/space-grotesk/600.css";
 import "@fontsource/space-grotesk/700.css";
 import "./index.css";
 import App from "./App";
+import { PrivacyPage } from "./PrivacyPage";
+
+const path = window.location.pathname.replace(/\/+$/, "") || "/";
+const Page = path === "/privacy" ? PrivacyPage : App;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Page />
   </StrictMode>,
 );

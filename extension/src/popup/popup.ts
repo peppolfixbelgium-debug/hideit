@@ -19,7 +19,9 @@ let stopWatchingTheme: () => void = () => undefined;
 
 async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab;
+  if (tab?.url && isWebUrl(tab.url)) return tab;
+  const windowTabs = await chrome.tabs.query({ currentWindow: true });
+  return windowTabs.find((item) => isWebUrl(item.url)) ?? tab;
 }
 
 async function send(message: HideItMessage): Promise<PageState | null> {

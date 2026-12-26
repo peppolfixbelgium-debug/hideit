@@ -25,7 +25,13 @@ chrome.runtime.onInstalled.addListener(() => {
   void chrome.storage.local.get(["settings", "sites"]).then((data) => {
     if (!data.settings) {
       void chrome.storage.local.set({
-        settings: { enabled: true, theme: "system", licenseKey: "" },
+        settings: {
+          enabled: true,
+          theme: "system",
+          licenseKey: "",
+          proUnlocked: false,
+          licenseInstanceId: "",
+        },
       });
     }
     if (!data.sites) {

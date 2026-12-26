@@ -36,7 +36,7 @@ What you can do with HideIt Free:
 
 Privacy:
 
-HideIt is local by default. Your hide rules stay in your browser. The free product does not include analytics, telemetry, or an account.
+HideIt is local by default. Your hide rules stay in your browser. The free product does not include analytics, telemetry, or an account. If you activate a Pro license, HideIt contacts the license service only after you click Activate License.
 
 HideIt Pro, coming later and strictly opt-in, is planned to add cloud sync, custom selectors, export and import, site profiles, and a license key unlock.
 
@@ -63,6 +63,10 @@ Used to save hide rules, per-site lists, theme preference, and the global on/off
 HideIt’s core promise is that a hidden element stays hidden when the user revisits the same website, including pages that load extra content after the first paint. That requires HideIt to run automatically on http and https pages so saved rules can be applied without asking the user to start picker mode again. HideIt does not use this access to collect browsing history or page content for any remote service.
 
 Optional host permissions were considered. They would stop saved rules from re-applying until the user granted access again for each site, which would break the “permanent” hide behavior people expect. Broad http/https access is therefore requested up front and used only to apply the user’s own hide rules.
+
+## Optional license permission
+
+If you click Activate License, HideIt may ask for permission to contact the license service at that moment. This permission is optional and is not requested during normal hiding.
 
 ## Remote code
 
