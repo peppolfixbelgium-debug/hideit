@@ -101,8 +101,14 @@ export function PageSculptor() {
     if (!(armed && hover === id && !hidden.includes(id) && !dissolving.includes(id))) {
       return null;
     }
+    const placement =
+      id === "promo"
+        ? "right-3 top-1/2 -translate-y-1/2"
+        : "-top-3 left-3";
     return (
-      <span className="pointer-events-none absolute right-2 top-2 z-20 whitespace-nowrap rounded-full bg-indigo px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white shadow-dock">
+      <span
+        className={`pointer-events-none absolute z-20 whitespace-nowrap rounded-full bg-indigo px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white shadow-dock ${placement}`}
+      >
         Click to hide permanently
       </span>
     );
@@ -139,7 +145,7 @@ export function PageSculptor() {
         <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-400">Live page sculptor</p>
       </div>
 
-      <div className="relative min-h-[620px] bg-[#f7f4ee] text-zinc-800 md:min-h-[680px]">
+      <div className="relative bg-[#f7f4ee] pb-28 text-zinc-800 md:pb-24">
         <Widget
           id="promo"
           className={`bg-ink px-4 py-2.5 text-center text-[12px] font-medium tracking-wide text-white ${
@@ -214,10 +220,10 @@ export function PageSculptor() {
 
         <Widget
           id="recommended"
-          className="mx-5 mb-24 max-h-40 rounded-2xl border border-zinc-200 bg-white p-4 md:mx-8"
+          className="mx-5 mb-8 max-h-[36rem] rounded-2xl border border-zinc-200 bg-white p-4 md:mx-8"
         >
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Recommended for you</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
             {["A list you never opened", "Another recycled story", "Sponsored suggestion"].map((item) => (
               <div key={item} className="rounded-xl bg-alabaster px-3 py-3 text-sm text-zinc-600">
                 {item}
@@ -229,7 +235,7 @@ export function PageSculptor() {
         <Widget
           id="newsletter"
           overlay
-          className="absolute bottom-24 right-4 z-10 w-[min(100%-2rem,260px)] rounded-2xl border border-zinc-200 bg-white p-4 shadow-dock md:right-8"
+          className="absolute bottom-28 right-4 z-10 w-[min(calc(100%-2rem),260px)] rounded-2xl border border-zinc-200 bg-white p-4 shadow-dock md:bottom-24 md:right-8"
         >
           <p className="text-sm font-semibold text-ink">Subscribe to Newsletter</p>
           <p className="mt-1 text-xs leading-5 text-zinc-500">A floating card that covers the last paragraph.</p>
@@ -238,7 +244,7 @@ export function PageSculptor() {
         </Widget>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
-          <div className="frost-dock pointer-events-auto flex w-full max-w-3xl flex-wrap items-center justify-center gap-2 rounded-full border border-white/80 px-3 py-2 shadow-dock">
+          <div className="frost-dock pointer-events-auto flex w-full max-w-3xl flex-wrap items-center justify-center gap-2 rounded-[28px] border border-white/80 px-3 py-2 shadow-dock md:rounded-full">
             <button
               type="button"
               onClick={() => setArmed((value) => !value)}

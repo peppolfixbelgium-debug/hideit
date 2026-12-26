@@ -83,6 +83,10 @@ body {
   pointer-events: none;
 }
 
+.sculpt-overlay {
+  position: absolute;
+}
+
 .sculpt-overlay.is-gone {
   display: none;
 }
