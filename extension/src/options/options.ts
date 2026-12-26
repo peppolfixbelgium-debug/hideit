@@ -4,7 +4,7 @@ import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "@fontsource/space-grotesk/600.css";
 import "@fontsource/jetbrains-mono/400.css";
-import { logoMarkup } from "../shared/logo";
+import "../shared/v5.css";
 import {
   clearAllSites,
   clearSite,
@@ -35,26 +35,26 @@ function siteCard(site: SiteState): string {
   const rules = site.rules
     .map(
       (rule) => `
-      <li class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800">
+      <li class="rule" style="justify-content:space-between">
         <div class="min-w-0">
-          <p class="text-sm leading-5">${escapeHtml(rule.label)}</p>
-          <p class="truncate font-mono text-[11px] text-slate-500">${escapeHtml(rule.selector)}</p>
+          <p class="lbl">${escapeHtml(rule.label)}</p>
+          <p class="sel">${escapeHtml(rule.selector)}</p>
         </div>
-        <button data-delete-rule="${site.hostname}::${rule.id}" class="text-xs text-slate-500 hover:text-rose-500">Remove</button>
+        <button data-delete-rule="${site.hostname}::${rule.id}" class="del">Remove</button>
       </li>`,
     )
     .join("");
 
   return `
-    <article class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+    <article class="card">
       <div class="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-medium">${escapeHtml(site.hostname)}</h3>
-          <p class="text-xs text-slate-500">${site.rules.length} saved item${site.rules.length === 1 ? "" : "s"}</p>
+          <h3 style="font-weight:900">${escapeHtml(site.hostname)}</h3>
+          <p class="mut" style="font-size:12px">${site.rules.length} saved item${site.rules.length === 1 ? "" : "s"}</p>
         </div>
-        <button data-clear-site="${escapeHtml(site.hostname)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700">Clear site</button>
+        <button data-clear-site="${escapeHtml(site.hostname)}" class="ghost-btn" style="padding:7px 12px">Clear site</button>
       </div>
-      <ul class="flex flex-col gap-2">${rules || `<li class="text-sm text-slate-500">No saved items.</li>`}</ul>
+      <ul class="flex flex-col gap-2">${rules || `<li class="mut" style="font-size:14px">No saved items.</li>`}</ul>
     </article>
   `;
 }
@@ -70,93 +70,87 @@ async function render(): Promise<void> {
   const liveLicensing = isLiveLicensingConfigured();
 
   app.innerHTML = `
-    <header class="mb-8 flex items-center gap-3">
-      ${logoMarkup("h-11 w-11")}
-      <div>
-        <h1 class="font-display text-3xl font-semibold tracking-tight">HideIt Settings</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Hide rules stay on this device. License activation is the only network exception, after you click Activate.</p>
-      </div>
+    <header style="margin-bottom:28px">
+      <span class="kick">THE WEB IS TOO LOUD</span>
+      <h1 style="font-size:clamp(40px,7vw,72px);font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:.9;margin:14px 0 8px">Hide<b class="pink">It</b> Settings</h1>
+      <p class="mut">Turn the web down. Hide rules stay on this device. License activation is the only network exception, after you click Activate.</p>
     </header>
 
-    <section class="mb-6 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+    <section class="panel" style="margin-bottom:22px">
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h2 class="font-display text-lg font-semibold">HideIt is ${settings.enabled ? "on" : "off"}</h2>
-          <p class="text-sm text-slate-500">Turn hiding off without deleting your saved choices.</p>
+          <h2 style="font-size:20px;font-weight:900;text-transform:uppercase;margin:0 0 6px">HideIt is ${settings.enabled ? "on" : "off"}</h2>
+          <p class="mut" style="font-size:14px">Turn hiding off without deleting your saved choices.</p>
         </div>
-        <button id="toggle-enabled" role="switch" aria-checked="${settings.enabled}" aria-label="Toggle HideIt" class="h-7 w-12 shrink-0 rounded-full ${settings.enabled ? "bg-emerald" : "bg-slate-300 dark:bg-slate-600"}">
-          <span class="block h-6 w-6 rounded-full bg-white transition ${settings.enabled ? "translate-x-5" : "translate-x-0.5"}"></span>
-        </button>
+        <button id="toggle-enabled" role="switch" aria-checked="${settings.enabled}" aria-label="Toggle HideIt" class="sw"></button>
       </div>
     </section>
 
-    <section class="mb-6 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+    <section class="panel" style="margin-bottom:22px">
       <h2 class="mb-3 font-display text-lg font-semibold">Theme</h2>
       <div class="flex flex-wrap gap-2">
         ${(["system", "light", "dark"] as ThemePreference[])
           .map(
             (theme) => `
-          <button data-theme="${theme}" aria-pressed="${settings.theme === theme}" class="rounded-full px-4 py-2 text-sm ${
-            settings.theme === theme ? "bg-indigo text-white" : "border border-slate-200 dark:border-slate-700"
-          }">${theme[0].toUpperCase()}${theme.slice(1)}</button>`,
+          <button data-theme="${theme}" aria-pressed="${settings.theme === theme}" class="theme-btn">${theme[0].toUpperCase()}${theme.slice(1)}</button>`,
           )
           .join("")}
       </div>
     </section>
 
     <section class="mb-6">
-      <div class="mb-3 flex items-center justify-between">
-        <h2 class="font-display text-lg font-semibold">Saved sites</h2>
-        <button id="clear-all" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700">Clear all sites</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="font-size:20px;font-weight:900;text-transform:uppercase;margin:0 0 6px">Saved sites</h2>
+        <button id="clear-all" class="ghost-btn" style="padding:7px 12px">Clear all sites</button>
       </div>
       <div class="flex flex-col gap-3">
-        ${siteList.map(siteCard).join("") || `<p class="rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 dark:border-slate-700">No sites saved yet.</p>`}
+        ${siteList.map(siteCard).join("") || `<p class="empty">No sites saved yet.</p>`}
       </div>
     </section>
 
-    <section class="rounded-3xl border border-indigo/30 bg-gradient-to-br from-indigo/10 to-emerald/10 p-5">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 class="font-display text-lg font-semibold">HideIt Pro</h2>
-        <span class="rounded-full bg-indigo px-3 py-1 text-xs font-semibold text-white">${
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 style="font-size:20px;font-weight:900;text-transform:uppercase;margin:0 0 6px">HideIt Pro</h2>
+        <span class="db-chip">${
           settings.proUnlocked ? "Unlocked" : liveLicensing ? "Pro" : "Coming soon"
         }</span>
       </div>
-      <p class="mb-4 text-sm text-slate-600 dark:text-slate-300">Optional extras for people who want more control. Free HideIt stays fully useful without them.</p>
+      <p class="mut" style="margin-bottom:14px;font-size:14px">Optional extras for people who want more control. Free HideIt stays fully useful without them.</p>
       ${
         checkoutUrl
-          ? `<a href="${escapeHtml(checkoutUrl)}" target="_blank" rel="noreferrer" class="mb-4 inline-flex rounded-xl bg-indigo px-4 py-2 text-sm font-semibold text-white">Get Pro</a>`
+          ? `<a href="${escapeHtml(checkoutUrl)}" target="_blank" rel="noreferrer" class="big-cta" style="display:inline-block;width:auto;text-decoration:none;margin-bottom:14px">Get Pro</a>`
           : ""
       }
       <div class="grid gap-3 md:grid-cols-2">
-        <div class="rounded-2xl bg-white/80 p-4 text-sm dark:bg-slate-900/70">
-          <span class="mb-1 block font-medium">Cloud sync</span>
-          <span class="text-slate-500">Keep hide rules in step across your own devices.</span>
-          <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo">Coming soon</p>
+        <div class="card" style="font-size:14px">
+          <span style="display:block;font-weight:900;margin-bottom:4px">Cloud sync</span>
+          <span class="mut">Keep hide rules in step across your own devices.</span>
+          <p class="pink" style="margin-top:10px;font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase">Coming soon</p>
         </div>
-        <label class="rounded-2xl bg-white/80 p-4 text-sm dark:bg-slate-900/70">
-          <span class="mb-1 block font-medium">Custom selectors</span>
-          <span class="text-slate-500">Write your own page rules in a dedicated editor.</span>
-          <textarea disabled class="mt-3 h-16 w-full rounded-xl border border-slate-200 bg-slate-50 p-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" placeholder="Available in Pro"></textarea>
+        <label class="card" style="font-size:14px">
+          <span style="display:block;font-weight:900;margin-bottom:4px">Custom selectors</span>
+          <span class="mut">Write your own page rules in a dedicated editor.</span>
+          <textarea disabled style="margin-top:10px;height:64px;width:100%;font-family:ui-monospace,monospace;font-size:12px" placeholder="Available in Pro"></textarea>
         </label>
-        <div class="rounded-2xl bg-white/80 p-4 text-sm dark:bg-slate-900/70">
-          <span class="mb-1 block font-medium">Export / Import</span>
-          <span class="text-slate-500">Save a backup of your hide rules as a file.</span>
+        <div class="card" style="font-size:14px">
+          <span style="display:block;font-weight:900;margin-bottom:4px">Export / Import</span>
+          <span class="mut">Save a backup of your hide rules as a file.</span>
           <div class="mt-3 flex gap-2">
-            <button disabled class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs opacity-60">Export</button>
-            <button disabled class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs opacity-60">Import</button>
+            <button disabled class="ghost-btn" style="padding:7px 12px">Export</button>
+            <button disabled class="ghost-btn" style="padding:7px 12px">Import</button>
           </div>
         </div>
-        <div class="rounded-2xl bg-white/80 p-4 text-sm dark:bg-slate-900/70">
-          <span class="mb-1 block font-medium">Site profiles</span>
-          <span class="text-slate-500">Switch between Reading Mode and Work Mode on the same site.</span>
-          <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo">Coming soon</p>
+        <div class="card" style="font-size:14px">
+          <span style="display:block;font-weight:900;margin-bottom:4px">Site profiles</span>
+          <span class="mut">Switch between Reading Mode and Work Mode on the same site.</span>
+          <p class="pink" style="margin-top:10px;font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase">Coming soon</p>
         </div>
       </div>
       <form id="license-form" class="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input id="license-key" value="${escapeHtml(settings.licenseKey)}" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" placeholder="License key" aria-label="License key" autocomplete="off" />
-        <button class="rounded-xl bg-midnight px-4 py-2 text-sm font-semibold text-white dark:bg-indigo">Activate License</button>
+        <input id="license-key" value="${escapeHtml(settings.licenseKey)}" style="flex:1" placeholder="License key" aria-label="License key" autocomplete="off" />
+        <button class="big-cta" style="width:auto">Activate License</button>
       </form>
-      <p id="license-status" role="status" aria-live="polite" class="mt-2 text-xs text-slate-600 dark:text-slate-300">${
+      <p id="license-status" role="status" aria-live="polite" class="mut" style="margin-top:8px;font-size:12px">${
         settings.proUnlocked
           ? "Pro is unlocked on this device."
           : "HideIt contacts the license service only after you click Activate License."

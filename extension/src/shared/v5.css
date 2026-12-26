@@ -1,0 +1,41 @@
+/* HideIt v5 TURN THE WEB DOWN locked 2026-12-26 */
+:root{--bg:#f4f1e8;--panel:#fffdf4;--ink:#141318;--mut:#5c574e;--yel:#ffd400;--pink:#ff2e88;--line:#ddd5c2;--card:#fff;--sw-off:#26262e}
+.dark{--bg:#0d0d10;--panel:#17171c;--ink:#f4f1e8;--mut:#a7a29a;--line:#2c2c33;--card:#1d1d23}
+body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.logo-text{font-weight:900;font-size:24px;letter-spacing:-1px;line-height:1}
+.logo-text b{color:var(--pink)}
+.logo-tag{display:inline-block;background:var(--yel);color:#111;padding:1px 7px;transform:rotate(-3deg);margin-left:6px;font-size:11px;letter-spacing:2px;vertical-align:middle;font-weight:900}
+.host{color:var(--mut);font-size:12px;font-weight:700;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.kick{display:inline-block;background:var(--pink);color:#fff;font-weight:900;letter-spacing:3px;font-size:11px;padding:6px 10px;transform:rotate(-1.5deg)}
+.big-cta{width:100%;background:var(--yel);color:#111;border:3px solid #111;box-shadow:6px 6px 0 var(--pink);padding:15px 20px;font-weight:900;font-size:16px;text-transform:uppercase;transition:transform .15s,box-shadow .15s}
+.big-cta:hover{transform:translate(2px,2px);box-shadow:4px 4px 0 var(--pink)}
+.ghost-btn{background:transparent;color:var(--ink);border:3px solid var(--ink);padding:10px 14px;font-weight:900;text-transform:uppercase;font-size:13px}
+.settings-btn{background:var(--ink);color:var(--bg);border:0;padding:8px 12px;font-weight:900;font-size:12px;text-transform:uppercase}
+.panel{background:var(--panel);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--pink);padding:18px}
+.card{background:var(--card);border:2px solid var(--line);padding:14px}
+.warn{background:var(--yel);color:#111;border:3px solid #111;padding:10px 12px;font-weight:800;font-size:13px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:var(--card);border:2px solid var(--line);padding:12px;text-align:left;color:var(--ink)}
+.stat .lbl{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--pink);text-transform:uppercase}
+.stat .num{font-size:30px;font-weight:900;line-height:1.1}
+.stat.act{font-weight:900;text-transform:uppercase;font-size:13px}
+.stat.act:hover{border-color:var(--yel)}
+.db-chip{background:#111;color:var(--yel);border:2px solid var(--yel);padding:6px 10px;font-weight:900;font-variant-numeric:tabular-nums}
+.rowline{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line);font-weight:700}
+.sw{width:56px;height:30px;border:2px solid var(--ink);background:var(--sw-off);position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:#8b877e;transition:.2s}
+.sw[aria-checked="true"]{background:var(--yel)}
+.sw[aria-checked="true"]::after{left:29px;background:#111}
+.rule{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:2px solid var(--line);padding:10px}
+.rule .lbl{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rule .sel{font-family:ui-monospace,monospace;font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.del{background:transparent;border:0;color:var(--pink);font-weight:900;font-size:12px;text-transform:uppercase;padding:4px}
+.empty{border:2px dashed var(--line);padding:16px;text-align:center;color:var(--mut);font-size:14px;line-height:1.5}
+.sec-title{font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.mut{color:var(--mut)} .yel{color:var(--yel)} .pink{color:var(--pink)}
+input[type="text"],input:not([type]),textarea{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:10px 12px;font:inherit}
+.theme-btn{border:3px solid var(--ink);background:transparent;color:var(--ink);padding:9px 18px;font-weight:900;text-transform:uppercase;font-size:13px}
+.theme-btn[aria-pressed="true"]{background:var(--yel);color:#111;box-shadow:4px 4px 0 var(--pink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

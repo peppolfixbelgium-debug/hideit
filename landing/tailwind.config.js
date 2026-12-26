@@ -5,14 +5,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        midnight: "#0B1020",
-        mist: "#F8FAFC",
+        midnight: "#141318",
+        mist: "#f4f1e8",
         indigo: {
-          DEFAULT: "#6366F1",
-          soft: "#818CF8",
+          DEFAULT: "#ff2e88",
+          soft: "#ffd400",
         },
         emerald: {
-          DEFAULT: "#10B981",
+          DEFAULT: "#ffd400",
         },
       },
       fontFamily: {
@@ -20,8 +20,8 @@ export default {
         display: ["Space Grotesk", "Inter", "ui-sans-serif", "sans-serif"],
       },
       boxShadow: {
-        glow: "0 0 0 2px #6366F1, 0 0 28px rgba(99, 102, 241, 0.4)",
-        card: "0 24px 60px rgba(11, 16, 32, 0.18)",
+        glow: "0 0 0 2px #6366F1, 0 0 28px rgba(255, 46, 136, 0.4)",
+        card: "0 24px 60px rgba(20, 19, 24, 0.18)",
       },
     },
   },

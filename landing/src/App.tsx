@@ -1,231 +1,266 @@
-import { Footer } from "./components/Footer";
-import { HeroDemo } from "./components/HeroDemo";
-import { Logo } from "./components/Logo";
-import { Navbar } from "./components/Navbar";
-import { billing, hasChromeStoreUrl, hasProCheckoutUrl } from "./config/billing";
+import { useEffect, useRef, useState } from "react";
+import { billing, billingIdentityLine, hasChromeStoreUrl, hasProCheckoutUrl } from "./config/billing";
 
 const GITHUB_URL = "https://github.com/peppolfixbelgium-debug/hideit";
 
-function StoreCta({ className }: { className: string }) {
-  if (hasChromeStoreUrl()) {
-    return (
-      <a href={billing.chromeStoreUrl} className={className}>
-        Add to Chrome
-      </a>
-    );
-  }
-
-  return (
-    <a href="#install" className={className}>
-      Get HideIt for Chrome
-    </a>
-  );
-}
+const CHANNELS = [
+  ["CH 01 · BANNER", "Mega Sale!!!", "Sticky top bar screaming -70% at you."],
+  ["CH 02 · POPUP", "Wait! Don’t go!", "Exit-intent modal, third time today."],
+  ["CH 03 · AUTOPLAY", "Video with sound", "Starts blasting before you read a word."],
+  ["CH 04 · COOKIE WALL", "We value privacy", "Half the screen, zero real choice."],
+  ["CH 05 · CHAT BUBBLE", "Hi!! Need help??", "Pulsing dot begging for a click."],
+] as const;
 
 export default function App() {
+  const [theme, setTheme] = useState<"dark" | "light">(() =>
+    new URLSearchParams(window.location.search).get("theme") === "light" ? "light" : "dark",
+  );
+  const [muted, setMuted] = useState<boolean[]>(CHANNELS.map(() => false));
+  const [master, setMaster] = useState(100);
+  const [siteOn, setSiteOn] = useState(true);
+  const [pickerOn, setPickerOn] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const levelRef = useRef(98);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+
+  const mutedCount = muted.filter(Boolean).length;
+  const level = Math.round(((5 - mutedCount) / 5) * 98 * (master / 100));
+  levelRef.current = level;
+
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    let t = 0;
+    let raf = 0;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const draw = () => {
+      const w = (cv.width = cv.offsetWidth * 2);
+      const h = (cv.height = 220);
+      ctx.clearRect(0, 0, w, h);
+      const amp = levelRef.current / 98;
+      const light = themeRef.current === "light";
+      for (let x = 0; x < w; x += 14) {
+        const n = Math.sin(x * 0.012 + t) * Math.cos(x * 0.004 - t * 0.7) + Math.sin(x * 0.05 + t * 2) * 0.35;
+        const bh = Math.max(4, Math.abs(n) * h * 0.46 * amp);
+        ctx.fillStyle = (x / 14) % 7 === 0 ? "#ff2e88" : light ? "#141318" : "#ffd400";
+        ctx.fillRect(x, h / 2 - bh, 8, bh * 2);
+      }
+      t += 0.045;
+      if (!reduced) raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(raf);
+  }, [theme]);
+
+  const muteAll = () =>
+    CHANNELS.forEach((_, i) =>
+      window.setTimeout(
+        () => setMuted((m) => m.map((v, j) => (j === i ? true : v))),
+        i * 130,
+      ),
+    );
+  const undo = () => {
+    setMuted(CHANNELS.map(() => false));
+    setMaster(100);
+  };
+  const identity = billingIdentityLine();
+
   return (
-    <div id="top" className="min-h-screen bg-mist">
-      <Navbar />
+    <div className="v5" data-theme={theme} id="top">
+      <nav>
+        <a className="logo" href="#top">Hide<b>It</b><span>CHROME</span></a>
+        <div className="navr">
+          <a href="#desk">Demo</a>
+          <a href="#how">How</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#privacy">Privacy</a>
+          <button className="tgl" aria-label="Toggle theme" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+            {theme === "light" ? "DARK" : "LIGHT"}
+          </button>
+        </div>
+      </nav>
 
-      <section className="relative overflow-hidden bg-midnight text-mist">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.28),transparent_36%),radial-gradient(circle_at_20%_80%,rgba(16,185,129,0.16),transparent_30%)]" />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-[1.05fr_0.95fr] md:px-6 md:py-24">
-          <div>
-            <p className="mb-4 inline-flex rounded-full border border-indigo/40 bg-indigo/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-soft">
-              Saved element hider
-            </p>
-            <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">
-              Hide the clutter.
-              <span className="block text-indigo-soft">Keep the page.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 md:text-lg">
-              Click a banner, sidebar, or page popup and HideIt tucks it away. When you return, saved rules re-apply if the page structure still matches — without uploading your choices.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <StoreCta className="rounded-full bg-indigo px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-soft" />
-              <a
-                href="#features"
-                className="rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5"
+      <header className="hero">
+        <span className="kick">THE WEB IS TOO LOUD</span>
+        <h1>Turn the<br /><span className="out">web</span> <span className="yel">down.</span></h1>
+        <p className="sub">
+          Every page is shouting — banners, popups, autoplay, sticky bars. <b>HideIt is the mixing desk:</b>{" "}
+          point at the noise, pull its fader to zero, and it stays silent on every visit.
+        </p>
+        <div className="cta">
+          {hasChromeStoreUrl() ? (
+            <a className="big" href={billing.chromeStoreUrl}>Add to Chrome</a>
+          ) : (
+            <button className="big" onClick={muteAll}>Mute everything</button>
+          )}
+          <button className="ghost" onClick={undo}>Undo</button>
+          <span className="note">
+            {hasChromeStoreUrl() ? "Free core · Pro planned" : "Coming soon to Chrome Web Store · Free core · Pro planned"}
+          </span>
+        </div>
+
+        <section className="desk" id="desk" aria-label="Interactive demo">
+          <div className="deskhead">
+            <h2>Live demo — click a channel to mute it</h2>
+            <div className="db">NOISE&nbsp; {level} dB</div>
+          </div>
+          <canvas id="wave" ref={canvasRef} aria-hidden="true" />
+          <div className="channels">
+            {CHANNELS.map(([tag, title, body], i) => (
+              <button
+                key={tag}
+                className={`ch${muted[i] ? " muted" : ""}`}
+                aria-pressed={muted[i]}
+                onClick={() => setMuted((m) => m.map((v, j) => (j === i ? !v : v)))}
               >
-                See how it works
-              </a>
-            </div>
-            <p className="mt-6 text-sm text-slate-300">Try the live preview. No install needed.</p>
-          </div>
-          <HeroDemo />
-        </div>
-      </section>
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-16 md:grid-cols-2 md:px-6">
-        <article className="rounded-[28px] border border-slate-200 bg-white p-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo">The problem</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold">The web keeps shouting</h2>
-          <p className="mt-4 leading-7 text-slate-600">
-            Sticky offers, surprise newsletters, recycled “recommended” columns, and trending
-            boxes sit on top of the story you came to read. Closing them once rarely helps. They
-            return on the next visit.
-          </p>
-        </article>
-        <article className="rounded-[28px] bg-midnight p-8 text-mist">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald">The HideIt way</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold">Point, click, and keep reading</h2>
-          <p className="mt-4 leading-7 text-slate-300">
-            HideIt lets you choose what disappears. Those choices stay on your device and come
-            back automatically when you reopen the same site. Undo is always one click away.
-          </p>
-        </article>
-      </section>
-
-      <section id="privacy" className="scroll-mt-32 bg-white py-16 md:scroll-mt-24">
-        <div className="mx-auto max-w-6xl px-4 md:px-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo">Privacy first</p>
-          <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold md:text-4xl">
-            Your cleaner web stays on your computer
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Local rules", "Hide rules live on your device and are not uploaded. Optional Pro license activation contacts the license service only after you click Activate."],
-              ["Zero tracking", "No analytics, no ads profile, and no quiet background reporting."],
-              ["Broad access, explained", "HideIt runs on http/https pages so saved rules can re-apply automatically. It does not collect browsing history or upload page content."],
-              ["Open-source core", "The core product can be inspected. You do not have to take our word for it."],
-            ].map(([title, body]) => (
-              <article key={title} className="rounded-3xl border border-slate-200 bg-mist p-5">
-                <h3 className="font-display text-lg font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
-              </article>
+                <span className="tag">{tag}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+                <span className="eq" aria-hidden="true">
+                  {Array.from({ length: 9 }, (_, j) => (
+                    <i
+                      key={j}
+                      style={{
+                        height: `${30 + ((i * 37 + j * 53) % 70)}%`,
+                        animationDelay: `${j * 0.07}s`,
+                        animationDuration: `${0.35 + ((i + j) % 5) * 0.09}s`,
+                      }}
+                    />
+                  ))}
+                </span>
+                <span className="stamp">MUTED</span>
+              </button>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section id="features" className="scroll-mt-32 py-16 md:scroll-mt-24">
-        <div className="mx-auto max-w-6xl px-4 md:px-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo">Features</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">Made for everyday browsing</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              ["Click-to-hide", "Turn on picker mode, hover until the right block lights up, then click to hide it."],
-              ["Per-site memory", "Each website keeps its own list, so a news layout stays separate from a shop."],
-              ["Undo and restore", "Changed your mind? Undo the last hide, or show everything again in one click."],
-              ["Dark mode", "The HideIt controls follow your system theme, or you can pick light or dark."],
-              ["Quiet by default", "With no saved rules for a site, HideIt does not watch the page for changes."],
-              ["Keyboard shortcut", "Toggle click-to-hide with Alt + Shift + H when you want to keep your hands on the keys."],
-            ].map(([title, body]) => (
-              <article key={title} className="rounded-3xl border border-slate-200 bg-white p-6">
-                <div className="mb-4 h-10 w-10 rounded-2xl bg-indigo/10" />
-                <h3 className="font-display text-xl font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
-              </article>
-            ))}
+          <div className="faderrow">
+            <label htmlFor="master">Master fader</label>
+            <input
+              type="range" id="master" min={0} max={100} value={master}
+              aria-label="Master noise fader"
+              onChange={(e) => setMaster(Number(e.target.value))}
+            />
+            <span className="note">{mutedCount} of 5 muted{mutedCount === 5 ? " — silence. Beautiful." : ""}</span>
           </div>
+        </section>
+      </header>
+
+      <div className="marquee" aria-hidden="true">
+        <div>&nbsp;No banners ✕ No popups ✕ No autoplay ✕ No sticky bars ✕ No cookie walls ✕ No banners ✕ No popups ✕ No autoplay ✕ No sticky bars ✕ No cookie walls ✕</div>
+      </div>
+
+      <main className="grid" id="how">
+        <div className="feat">
+          {[
+            ["01", "Point at the noise", "Alt+Shift+H, hover anything annoying, click. That element is muted — instantly, on that site, on every return visit while the page structure still matches."],
+            ["02", "Per-site channels", "Every site gets its own channel strip. Rules live on your device, not on a server. No account, no tracking."],
+            ["03", "Undo in one tap", "Muted the wrong thing? Show-all brings everything back. Nothing is deleted, only silenced."],
+            ["04", "Honest limits", "HideIt runs on pages you visit to apply your rules — broad access, narrow behaviour. Content inside some iframes and shadow-DOM popups can't be reached yet."],
+          ].map(([n, title, body]) => (
+            <div className="f" key={n}><div className="n">{n}</div><h3>{title}</h3><p>{body}</p></div>
+          ))}
+        </div>
+        <aside className="popup" aria-label="Extension popup preview">
+          <h3>Hide<b>It</b> <span style={{ color: "var(--yel)", fontSize: 13, letterSpacing: 2 }}>POPUP</span></h3>
+          <div className="row"><span>Mute this site</span>
+            <button className="sw" role="switch" aria-checked={siteOn} aria-label="Mute this site" onClick={() => setSiteOn(!siteOn)} /></div>
+          <div className="row"><span>Picker mode</span>
+            <button className="sw" role="switch" aria-checked={pickerOn} aria-label="Picker mode" onClick={() => setPickerOn(!pickerOn)} /></div>
+          <div className="row"><span>{mutedCount} of 5 channels muted here</span>
+            <span style={{ color: "var(--yel)", fontWeight: 900 }}>{level} dB</span></div>
+          <button className="big" onClick={() => {
+            const next = muted.findIndex((m) => !m);
+            if (next >= 0) setMuted((m) => m.map((v, j) => (j === next ? true : v)));
+          }}>Pick an element</button>
+        </aside>
+      </main>
+
+      <section className="section" id="pricing">
+        <span className="kick">PRICING</span>
+        <h2>Free core.<br />Pro later.</h2>
+        <div className="cards">
+          <article className="card hot">
+            <p className="note">FREE</p>
+            <div className="price">$0</div>
+            <p>Everything you need to turn everyday pages down.</p>
+            <ul>
+              <li>Click-to-hide on regular http/https pages (not browser pages, iframes, or shadow-DOM popups)</li>
+              <li>Saved mute choices for each site</li>
+              <li>Undo, show all, and per-site lists</li>
+              <li>Dark, light, or system theme</li>
+              <li>Local rule storage — no account, no tracking</li>
+            </ul>
+          </article>
+          <article className="card">
+            <p className="note">{hasProCheckoutUrl() ? "PRO" : "PRO · COMING SOON"}</p>
+            <h3>Optional extras</h3>
+            <p>For people who want more control later. Strictly opt-in.</p>
+            <ul>
+              <li>Cloud sync across your own devices</li>
+              <li>Custom selectors for precise page rules</li>
+              <li>Export and import your hide rules</li>
+              <li>Site profiles such as Reading Mode and Work Mode</li>
+              <li>Simple license key unlock</li>
+            </ul>
+            {hasProCheckoutUrl() ? (
+              <a className="big" href={billing.proCheckoutUrl}>Get Pro</a>
+            ) : (
+              <p className="note">Pro launching soon — checkout is closed, nothing to buy today.</p>
+            )}
+          </article>
         </div>
       </section>
 
-      <section id="pricing" className="scroll-mt-32 bg-white py-16 md:scroll-mt-24">
-        <div className="mx-auto max-w-6xl px-4 md:px-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo">Pricing</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">Free core, with optional Pro later</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <article className="rounded-[28px] border border-slate-200 bg-mist p-8">
-              <p className="text-sm font-semibold text-emerald">Free</p>
-              <h3 className="mt-2 font-display text-3xl font-semibold">$0</h3>
-              <p className="mt-2 text-sm text-slate-600">Everything you need to clean up everyday pages.</p>
-              <ul className="mt-6 space-y-3 text-sm text-slate-700">
-                <li>Click-to-hide on regular http/https pages (not browser pages, iframes, or shadow-DOM popups)</li>
-                <li>Saved hide choices for each site</li>
-                <li>Undo, show all, and per-site lists</li>
-                <li>Dark, light, or system theme</li>
-                <li>Local rule storage</li>
-              </ul>
-            </article>
-            <article className="rounded-[28px] bg-midnight p-8 text-mist">
-              <p className="text-sm font-semibold text-indigo-soft">
-                {hasProCheckoutUrl() ? "Pro" : "Pro · Coming soon"}
-              </p>
-              <h3 className="mt-2 font-display text-3xl font-semibold">Optional extras</h3>
-              <p className="mt-2 text-sm text-slate-300">For people who want more control later. Strictly opt-in.</p>
-              <ul className="mt-6 space-y-3 text-sm text-slate-200">
-                <li>Cloud sync across your own devices</li>
-                <li>Custom selectors for precise page rules</li>
-                <li>Export and import your hide rules</li>
-                <li>Site profiles such as Reading Mode and Work Mode</li>
-                <li>Simple license key unlock</li>
-              </ul>
-              {hasProCheckoutUrl() ? (
-                <a
-                  href={billing.proCheckoutUrl}
-                  className="mt-6 inline-flex rounded-full bg-indigo px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-soft"
-                >
-                  Get Pro
-                </a>
-              ) : (
-                <p className="mt-6 text-sm text-slate-300">Pro launching soon</p>
-              )}
-            </article>
-          </div>
+      <section className="section" id="privacy">
+        <span className="kick">PRIVACY</span>
+        <h2>Your rules stay<br />on your device.</h2>
+        <div className="cards">
+          {[
+            ["Local rules", "Hide rules live on your device and are not uploaded. Optional Pro license activation contacts the license service only after you click Activate."],
+            ["Zero tracking", "No analytics, no ads profile, and no quiet background reporting."],
+            ["Broad access, explained", "HideIt runs on http/https pages so saved rules can re-apply automatically. It does not collect browsing history or upload page content."],
+            ["Open-source core", "The core product can be inspected. You do not have to take our word for it."],
+          ].map(([title, body]) => (
+            <article className="card" key={title}><h3>{title}</h3><p>{body}</p></article>
+          ))}
+        </div>
+        <p style={{ marginTop: 18 }}><a href="/privacy" style={{ fontWeight: 900 }}>Read the full privacy policy →</a></p>
+      </section>
+
+      <section className="section" id="install">
+        <span className="kick">INSTALL</span>
+        <h2>{hasChromeStoreUrl() ? "Add it to Chrome." : "Coming soon to Chrome."}</h2>
+        <div className="cta">
+          {hasChromeStoreUrl() ? (
+            <a className="big" href={billing.chromeStoreUrl}>Add to Chrome</a>
+          ) : (
+            <>
+              <button className="big" disabled>Add to Chrome</button>
+              <span className="note">Available soon on the Chrome Web Store</span>
+            </>
+          )}
+          <a className="ghost" href={GITHUB_URL} target="_blank" rel="noreferrer">View on GitHub</a>
         </div>
       </section>
 
-      <section id="install" className="scroll-mt-32 py-16 md:scroll-mt-24">
-        <div className="mx-auto max-w-3xl px-4 md:px-6">
-          <div className="rounded-[32px] border border-slate-200 bg-white p-8 text-center shadow-card">
-            <Logo className="mx-auto h-14 w-14" />
-            <h2 className="mt-4 font-display text-3xl font-semibold">Get HideIt for Chrome</h2>
-            <p className="mt-3 text-slate-600">
-              Hide banners, page popups, and sidebars with a click. Your choices stay on your device.
-            </p>
-            <span className="mt-5 inline-flex rounded-full bg-indigo/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo">
-              {hasChromeStoreUrl() ? "Chrome Web Store" : "Chrome Web Store — Coming Soon"}
-            </span>
-            <div className="mt-6">
-              {hasChromeStoreUrl() ? (
-                <a
-                  href={billing.chromeStoreUrl}
-                  className="inline-flex rounded-full bg-indigo px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-soft"
-                >
-                  Add to Chrome
-                </a>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    disabled
-                    className="cursor-not-allowed rounded-full bg-slate-200 px-6 py-3 text-sm font-semibold text-slate-500"
-                  >
-                    Add to Chrome
-                  </button>
-                  <p className="mt-2 text-sm text-slate-500">Available soon on the Chrome Web Store</p>
-                </>
-              )}
-            </div>
-            <details className="mx-auto mt-8 max-w-md rounded-2xl bg-mist px-4 py-3 text-left text-sm text-slate-600">
-              <summary className="cursor-pointer font-medium text-midnight">Open-source core</summary>
-              <p className="mt-2">
-                Want to inspect how HideIt works?{" "}
-                <a className="font-medium text-indigo underline" href={GITHUB_URL} target="_blank" rel="noreferrer">
-                  View on GitHub
-                </a>
-              </p>
-            </details>
-          </div>
-        </div>
-      </section>
+      <p className="honest">
+        <b>Straight talk:</b>{" "}
+        {hasChromeStoreUrl()
+          ? "Pro is planned and checkout is closed until it launches — the free core is the product today."
+          : "HideIt is not in the Chrome Web Store yet, checkout is closed, and Pro is planned — nothing to buy today."}{" "}
+        Your mute rules stay in local browser storage; the only network call the extension makes is licence
+        activation if you ever choose Pro.
+      </p>
 
-      <section className="bg-white py-16">
-        <div className="mx-auto max-w-3xl px-4 md:px-6">
-          <h2 className="font-display text-3xl font-semibold">Privacy, in plain language</h2>
-          <p className="mt-4 leading-7 text-slate-600">
-            HideIt remembers what you hide so the same site can stay tidy later. Those notes stay
-            in your browser. HideIt does not build a profile of the pages you read, and the free
-            product does not send your hide list to a company server.
-          </p>
-          <a href="/privacy" className="mt-4 inline-flex text-sm font-semibold text-indigo">
-            Read the full privacy policy
-          </a>
-        </div>
-      </section>
-
-      <Footer />
+      <footer>
+        <span>Hide<b style={{ color: "var(--pink)" }}>It</b> — Turn the web down.</span>
+        <span>
+          <a href="#desk">Demo</a><a href="#pricing">Pricing</a><a href="/privacy">Privacy</a><a href="#install">Install</a>
+        </span>
+        {identity ? <span>{identity}</span> : null}
+      </footer>
     </div>
   );
 }
