@@ -5,14 +5,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        midnight: "#0B1020",
-        mist: "#F8FAFC",
+        midnight: "#141318",
+        mist: "#f4f1e8",
         indigo: {
-          DEFAULT: "#6366F1",
-          soft: "#818CF8",
+          DEFAULT: "#ff2e88",
+          soft: "#ffd400",
         },
         emerald: {
-          DEFAULT: "#10B981",
+          DEFAULT: "#ffd400",
         },
       },
       fontFamily: {
@@ -21,7 +21,7 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 0 2px #6366F1, 0 0 24px rgba(99, 102, 241, 0.45)",
+        glow: "0 0 0 2px #6366F1, 0 0 24px rgba(255, 46, 136, 0.45)",
       },
     },
   },

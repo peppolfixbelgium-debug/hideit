@@ -1,6 +1,6 @@
 # HideIt
 
-HideIt is a privacy-first Chrome extension that lets you click any distracting part of a page and keep it hidden the next time you visit. Hide rules stay on your device.
+**Turn the web down.** HideIt is a privacy-first Chrome extension — a mixing desk for noisy pages. Click any distracting part of a page to mute it, and it stays silent the next time you visit. Hide rules stay on your device.
 
 This repository contains:
 
@@ -24,7 +24,7 @@ The unpacked build is written to `extension/dist`.
 2. Turn on **Developer mode**.
 3. Click **Load unpacked**.
 4. Choose the `extension/dist` folder.
-5. Pin HideIt, open a regular website, and click **Start Click-to-Hide**.
+5. Pin HideIt, open a regular website, and click **Pick an element**.
 6. Hover a page element, click to hide it, then reload the page to confirm it stays hidden.
 
 Keyboard shortcut: `Alt+Shift+H`.

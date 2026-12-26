@@ -1,23 +1,14 @@
-type LogoProps = {
-  className?: string;
-};
+type LogoProps = { className?: string };
 
+/* HideIt v5 mark: EQ bars flatlining — charcoal, signal yellow, hot pink, bone. */
 export function Logo({ className = "h-9 w-9" }: LogoProps) {
   return (
     <span className={`logo-mark inline-flex shrink-0 ${className}`} aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-        <rect x="6" y="6" width="116" height="116" rx="30" fill="#0B1020" />
-        <rect x="6" y="6" width="116" height="116" rx="30" stroke="#6366F1" strokeWidth="4" />
-        <rect x="30" y="38" width="68" height="52" rx="12" fill="#1E1B4B" stroke="#818CF8" strokeWidth="4" />
-        <path
-          d="M40 64c8-12 40-12 48 0-8 12-40 12-48 0Z"
-          stroke="#818CF8"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-        <circle cx="64" cy="64" r="8" fill="#10B981" />
-        <path d="M38 90 90 38" stroke="#F8FAFC" strokeWidth="8" strokeLinecap="round" />
-        <path d="M38 90 90 38" stroke="#6366F1" strokeWidth="3.5" strokeLinecap="round" />
+        <rect x="4" y="4" width="120" height="120" fill="#141318" stroke="#ffd400" strokeWidth="7" />
+        <rect x="30" y="26" width="15" height="76" fill="#ffd400" />
+        <rect x="57" y="46" width="15" height="56" fill="#ff2e88" />
+        <rect x="84" y="88" width="15" height="14" fill="#f4f1e8" />
       </svg>
     </span>
   );

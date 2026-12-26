@@ -88,37 +88,37 @@ export class ElementPicker {
     this.shadow.innerHTML = `
       <style>
         :host { all: initial; }
-        .banner, .pill, .toast, .highlight { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+        .banner, .pill, .toast, .highlight { font-family: Arial, Helvetica, sans-serif; }
         .banner {
           position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-          background: #0B1020; color: #F8FAFC; border: 1px solid #6366F1;
-          border-radius: 999px; padding: 8px 14px; font-size: 12px; letter-spacing: 0.01em;
-          box-shadow: 0 10px 30px rgba(11,16,32,.35); display: none; pointer-events: none;
+          background: #ffd400; color: #111; border: 3px solid #111; font-weight: 900;
+          padding: 8px 14px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+          box-shadow: 6px 6px 0 #ff2e88; display: none; pointer-events: none;
         }
         .banner[data-open="true"] { display: block; }
         .highlight {
-          position: fixed; border: 2px solid #6366F1; border-radius: 8px;
-          box-shadow: 0 0 0 4px rgba(99,102,241,.22), 0 0 28px rgba(99,102,241,.45);
-          background: rgba(99,102,241,.10); display: none; pointer-events: none;
+          position: fixed; border: 3px solid #ff2e88;
+          box-shadow: 0 0 0 4px rgba(255,212,0,.35), 0 0 28px rgba(255,46,136,.45);
+          background: rgba(255,212,0,.12); display: none; pointer-events: none;
         }
         .pill {
-          position: fixed; background: #0B1020; color: #F8FAFC; border: 1px solid #818CF8;
-          border-radius: 999px; padding: 4px 8px; font-size: 11px; display: none;
+          position: fixed; background: #141318; color: #ffd400; border: 2px solid #ffd400; font-weight: 800;
+          padding: 4px 8px; font-size: 11px; display: none;
           pointer-events: none; white-space: nowrap;
         }
         .toast {
           position: fixed; right: 16px; bottom: 16px; display: none; align-items: center; gap: 10px;
-          background: #0B1020; color: #F8FAFC; border: 1px solid rgba(129,140,248,.5);
-          border-radius: 14px; padding: 10px 12px; font-size: 13px; pointer-events: auto;
-          box-shadow: 0 16px 40px rgba(11,16,32,.4);
+          background: #141318; color: #f4f1e8; border: 3px solid #ffd400;
+          padding: 10px 12px; font-size: 13px; font-weight: 700; pointer-events: auto;
+          box-shadow: 8px 8px 0 #ff2e88;
         }
         .toast[data-open="true"] { display: flex; }
         .toast button {
-          border: 0; background: #6366F1; color: white; border-radius: 999px;
-          padding: 6px 10px; font-weight: 600; cursor: pointer;
+          border: 3px solid #111; background: #ffd400; color: #111; text-transform: uppercase;
+          padding: 6px 10px; font-weight: 900; cursor: pointer;
         }
       </style>
-      <div class="banner" role="status" aria-live="polite">Click an element to hide it · ↑ parent · ↓ child · Enter hide · Esc cancel</div>
+      <div class="banner" role="status" aria-live="polite">Click an element to mute it · ↑ parent · ↓ child · Enter hide · Esc cancel</div>
       <div class="highlight"></div>
       <div class="pill"></div>
       <div class="toast" role="status" aria-live="polite"></div>
