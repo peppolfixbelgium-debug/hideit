@@ -1,0 +1,11 @@
+{
+  "name": "hideit",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install:all": "npm install --prefix extension && npm install --prefix landing",
+    "build": "npm run build --prefix extension && npm run build --prefix landing",
+    "build:extension": "npm run build --prefix extension",
+    "build:landing": "npm run build --prefix landing"
+  }
+}
