@@ -118,10 +118,10 @@ export class ElementPicker {
           padding: 6px 10px; font-weight: 600; cursor: pointer;
         }
       </style>
-      <div class="banner">Click an element to hide it · Esc to cancel</div>
+      <div class="banner" role="status" aria-live="polite">Click an element to hide it · ↑ parent · ↓ child · Enter hide · Esc cancel</div>
       <div class="highlight"></div>
       <div class="pill"></div>
-      <div class="toast"></div>
+      <div class="toast" role="status" aria-live="polite"></div>
     `;
     this.highlight = this.shadow.querySelector(".highlight");
     this.pill = this.shadow.querySelector(".pill");
@@ -165,8 +165,7 @@ export class ElementPicker {
     if (!isSafeHideTarget(target)) return;
     const selector = generateSelector(target);
     const label = describeElement(target);
-    this.current = null;
-    this.hideHighlight();
+    this.stop();
     this.callbacks.onPick({ selector, label });
   };
 
@@ -177,6 +176,27 @@ export class ElementPicker {
       event.stopPropagation();
       this.stop();
       this.callbacks.onCancel();
+      return;
+    }
+    if (event.key === "ArrowUp" && this.current?.parentElement && isSafeHideTarget(this.current.parentElement)) {
+      event.preventDefault();
+      this.current = this.current.parentElement;
+      this.draw(this.current);
+      return;
+    }
+    if (event.key === "ArrowDown" && this.current?.firstElementChild && isSafeHideTarget(this.current.firstElementChild)) {
+      event.preventDefault();
+      this.current = this.current.firstElementChild;
+      this.draw(this.current);
+      return;
+    }
+    if (event.key === "Enter" && this.current && isSafeHideTarget(this.current)) {
+      event.preventDefault();
+      event.stopPropagation();
+      const selector = generateSelector(this.current);
+      const label = describeElement(this.current);
+      this.stop();
+      this.callbacks.onPick({ selector, label });
     }
   };
 

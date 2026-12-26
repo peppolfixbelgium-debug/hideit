@@ -19,9 +19,8 @@ let stopWatchingTheme: () => void = () => undefined;
 
 async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab?.url && isWebUrl(tab.url)) return tab;
-  const windowTabs = await chrome.tabs.query({ currentWindow: true });
-  return windowTabs.find((item) => isWebUrl(item.url)) ?? tab;
+  // Never fall back to another tab: the user must act on the page they see.
+  return tab;
 }
 
 async function send(message: HideItMessage): Promise<PageState | null> {
@@ -59,7 +58,7 @@ function renderUnsupported(): void {
       ${logoMarkup("h-9 w-9")}
       <div>
         <p class="font-display text-lg font-semibold tracking-tight">HideIt</p>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Permanent element hider</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Saved element hider</p>
       </div>
     </header>
     <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
@@ -77,7 +76,7 @@ function render(site: SiteState, page: PageState | null, enabled: boolean): void
     .map(
       (rule) => `
       <li class="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900">
-        <button data-toggle="${rule.id}" class="mt-0.5 h-5 w-9 shrink-0 rounded-full ${rule.enabled && !paused ? "bg-emerald" : "bg-slate-300 dark:bg-slate-600"}" aria-label="Toggle rule">
+        <button data-toggle="${rule.id}" class="mt-0.5 h-5 w-9 shrink-0 rounded-full ${rule.enabled && !paused ? "bg-emerald" : "bg-slate-300 dark:bg-slate-600"}" role="switch" aria-checked="${rule.enabled && !paused}" aria-label="Toggle rule ${escapeHtml(rule.label)}">
           <span class="block h-4 w-4 translate-x-0.5 rounded-full bg-white transition ${rule.enabled && !paused ? "translate-x-4" : ""}"></span>
         </button>
         <div class="min-w-0 flex-1">
@@ -122,12 +121,12 @@ function render(site: SiteState, page: PageState | null, enabled: boolean): void
 
     <div class="mb-2 flex items-center justify-between">
       <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Saved on this site</p>
-      <p class="text-xs text-slate-400">${site.rules.length} rule${site.rules.length === 1 ? "" : "s"}</p>
+      <p class="text-xs text-slate-600 dark:text-slate-300">${site.rules.length} rule${site.rules.length === 1 ? "" : "s"}</p>
     </div>
     <ul class="flex max-h-52 flex-col gap-2 overflow-auto pr-1">
-      ${rules || `<li class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500 dark:border-slate-700">Nothing hidden here yet. Start click-to-hide and pick any clutter.</li>`}
+      ${rules || `<li class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500 dark:border-slate-700">Nothing hidden here yet. Start click-to-hide and pick a page element (iframe and shadow-DOM popups cannot be hidden).</li>`}
     </ul>
-    <p class="mt-3 text-center text-[11px] text-slate-400">Shortcut: Alt + Shift + H</p>
+    <p class="mt-3 text-center text-[11px] text-slate-600 dark:text-slate-300">Shortcut: Alt + Shift + H</p>
   `;
 
   document.querySelector("#open-settings")?.addEventListener("click", () => chrome.runtime.openOptionsPage());

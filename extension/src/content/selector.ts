@@ -82,9 +82,8 @@ export function describeElement(el: Element): string {
   const tag = el.tagName.toLowerCase();
   const id = el.id && isStableId(el.id) ? `#${el.id}` : "";
   const cls = stableClasses(el)[0] ? `.${stableClasses(el)[0]}` : "";
-  const text = (el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 42);
-  const hint = text ? ` · ${text}` : "";
-  return `${tag}${id}${cls}${hint}`;
+  // Never store page text in the label: on mail/banking pages it can be sensitive.
+  return `${tag}${id}${cls}`;
 }
 
 export function generateSelector(el: Element): string {

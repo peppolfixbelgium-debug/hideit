@@ -4,7 +4,7 @@ import {
   type Settings,
   type SiteState,
   type StorageShape,
-} from "./types";
+} from "./types.js";
 
 const SETTINGS_KEY = "settings";
 const SITES_KEY = "sites";

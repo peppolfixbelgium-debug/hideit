@@ -2,11 +2,11 @@
 
 ## Title
 
-HideIt — Permanent Element Hider
+HideIt — Saved Element Hider
 
 ## Short description
 
-Hide banners, popups, and sidebars with a click. HideIt remembers each site and keeps your choices on your device.
+Hide banners, page popups, and sidebars with a click. HideIt remembers each site and keeps your choices on your device.
 
 Character count: 114
 
@@ -26,7 +26,7 @@ Turn on click-to-hide, hover the part of the page you do not want, and click. Hi
 
 What you can do with HideIt Free:
 
-- Click to hide banners, popups, sidebars, and other page clutter
+- Click to hide banners, page popups, sidebars, and other page clutter
 - Keep a separate hide list for each website
 - Undo the last hide
 - Show everything again with one click
@@ -46,10 +46,6 @@ HideIt’s single purpose is to hide user-selected elements on websites and re-a
 
 ## Permission justifications
 
-### activeTab
-
-Used when the user opens HideIt or starts click-to-hide from the current tab, so the extension can talk to that page and begin picker mode.
-
 ### scripting
 
 Used to run HideIt’s page helper on the current tab if it is not already available, including after the user starts click-to-hide.
@@ -62,7 +58,7 @@ Used to save hide rules, per-site lists, theme preference, and the global on/off
 
 HideIt’s core promise is that a hidden element stays hidden when the user revisits the same website, including pages that load extra content after the first paint. That requires HideIt to run automatically on http and https pages so saved rules can be applied without asking the user to start picker mode again. HideIt does not use this access to collect browsing history or page content for any remote service.
 
-Optional host permissions were considered. They would stop saved rules from re-applying until the user granted access again for each site, which would break the “permanent” hide behavior people expect. Broad http/https access is therefore requested up front and used only to apply the user’s own hide rules.
+Optional host permissions were considered. They would stop saved rules from re-applying until the user granted access again for each site, which would break the “saved-rule behavior people expect. Broad http/https access is therefore requested up front and used only to apply the user’s own hide rules.
 
 ## Optional license permission
 
