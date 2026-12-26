@@ -9,6 +9,7 @@ let picking = false;
 
 const picker = new ElementPicker({
   onPick: async ({ selector, label }) => {
+    picking = false;
     const settings = await getSettings();
     if (!settings.enabled) return;
     const rule = {
@@ -30,9 +31,17 @@ const picker = new ElementPicker({
   },
 });
 
+let styleObserver: MutationObserver | null = null;
+
 async function refresh(): Promise<void> {
   const [settings, site] = await Promise.all([getSettings(), getSite(hostname)]);
-  applyHideRules(site.rules, site.paused, settings.enabled);
+  const hasActiveRules = applyHideRules(site.rules, site.paused, settings.enabled);
+  if (hasActiveRules && !styleObserver) {
+    styleObserver = watchStyleIntegrity(() => void refresh());
+  } else if (!hasActiveRules && styleObserver) {
+    styleObserver.disconnect();
+    styleObserver = null;
+  }
 }
 
 async function undoLast(): Promise<void> {
@@ -80,6 +89,10 @@ chrome.runtime.onMessage.addListener((message: HideItMessage, _sender, sendRespo
       case "START_PICKER":
         await startPicker();
         return pageState();
+      case "TOGGLE_PICKER":
+        if (picking) stopPicker();
+        else await startPicker();
+        return pageState();
       case "STOP_PICKER":
         stopPicker();
         return pageState();
@@ -107,10 +120,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.settings || changes.sites) {
     void refresh();
   }
-});
-
-watchStyleIntegrity(() => {
-  void refresh();
 });
 
 if (document.readyState === "loading") {

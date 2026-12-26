@@ -17,7 +17,7 @@ async function sendToActiveTab(message: HideItMessage): Promise<void> {
 
 chrome.commands.onCommand.addListener((command) => {
   if (command === "toggle-picker") {
-    void sendToActiveTab({ type: "START_PICKER" });
+    void sendToActiveTab({ type: "TOGGLE_PICKER" });
   }
 });
 

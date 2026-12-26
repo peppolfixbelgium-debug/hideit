@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export type HideItMessage =
   | { type: "START_PICKER" }
+  | { type: "TOGGLE_PICKER" }
   | { type: "STOP_PICKER" }
   | { type: "UNDO_LAST" }
   | { type: "TOGGLE_SHOW_ALL" }

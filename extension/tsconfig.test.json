@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".test-build",
+    "rootDir": ".",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": [
+      "chrome",
+      "vite/client"
+    ],
+    "allowImportingTsExtensions": false
+  },
+  "include": [
+    "src/shared/licensing.ts",
+    "src/shared/storage.ts",
+    "src/shared/types.ts",
+    "src/content/selector.ts",
+    "src/content/hide.ts",
+    "test/hideit.test.ts",
+    "test/node-shims.d.ts"
+  ]
+}

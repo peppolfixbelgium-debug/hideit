@@ -74,7 +74,7 @@ async function render(): Promise<void> {
       ${logoMarkup("h-11 w-11")}
       <div>
         <h1 class="font-display text-3xl font-semibold tracking-tight">HideIt Settings</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Everything stays on this device.</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Hide rules stay on this device. License activation is the only network exception, after you click Activate.</p>
       </div>
     </header>
 
@@ -84,7 +84,7 @@ async function render(): Promise<void> {
           <h2 class="font-display text-lg font-semibold">HideIt is ${settings.enabled ? "on" : "off"}</h2>
           <p class="text-sm text-slate-500">Turn hiding off without deleting your saved choices.</p>
         </div>
-        <button id="toggle-enabled" class="h-7 w-12 rounded-full ${settings.enabled ? "bg-emerald" : "bg-slate-300 dark:bg-slate-600"}">
+        <button id="toggle-enabled" role="switch" aria-checked="${settings.enabled}" aria-label="Toggle HideIt" class="h-7 w-12 shrink-0 rounded-full ${settings.enabled ? "bg-emerald" : "bg-slate-300 dark:bg-slate-600"}">
           <span class="block h-6 w-6 rounded-full bg-white transition ${settings.enabled ? "translate-x-5" : "translate-x-0.5"}"></span>
         </button>
       </div>
@@ -96,7 +96,7 @@ async function render(): Promise<void> {
         ${(["system", "light", "dark"] as ThemePreference[])
           .map(
             (theme) => `
-          <button data-theme="${theme}" class="rounded-full px-4 py-2 text-sm ${
+          <button data-theme="${theme}" aria-pressed="${settings.theme === theme}" class="rounded-full px-4 py-2 text-sm ${
             settings.theme === theme ? "bg-indigo text-white" : "border border-slate-200 dark:border-slate-700"
           }">${theme[0].toUpperCase()}${theme.slice(1)}</button>`,
           )
@@ -149,17 +149,14 @@ async function render(): Promise<void> {
         <div class="rounded-2xl bg-white/80 p-4 text-sm dark:bg-slate-900/70">
           <span class="mb-1 block font-medium">Site profiles</span>
           <span class="text-slate-500">Switch between Reading Mode and Work Mode on the same site.</span>
-          <select disabled class="mt-3 w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs dark:border-slate-700 dark:bg-slate-800">
-            <option>Reading Mode</option>
-            <option>Work Mode</option>
-          </select>
+          <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo">Coming soon</p>
         </div>
       </div>
       <form id="license-form" class="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input id="license-key" value="${escapeHtml(settings.licenseKey)}" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" placeholder="License key" />
+        <input id="license-key" value="${escapeHtml(settings.licenseKey)}" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" placeholder="License key" aria-label="License key" autocomplete="off" />
         <button class="rounded-xl bg-midnight px-4 py-2 text-sm font-semibold text-white dark:bg-indigo">Activate License</button>
       </form>
-      <p id="license-status" class="mt-2 text-xs text-slate-500">${
+      <p id="license-status" role="status" aria-live="polite" class="mt-2 text-xs text-slate-600 dark:text-slate-300">${
         settings.proUnlocked
           ? "Pro is unlocked on this device."
           : "HideIt contacts the license service only after you click Activate License."
@@ -180,6 +177,7 @@ async function render(): Promise<void> {
   });
 
   document.querySelector("#clear-all")?.addEventListener("click", async () => {
+    if (!window.confirm("Clear saved hide rules for every site? This cannot be undone.")) return;
     await clearAllSites();
     await render();
   });
@@ -188,6 +186,7 @@ async function render(): Promise<void> {
     button.addEventListener("click", async () => {
       const hostname = button.dataset.clearSite;
       if (!hostname) return;
+      if (!window.confirm(`Clear saved hide rules for ${hostname}? This cannot be undone.`)) return;
       await clearSite(hostname);
       await render();
     });

@@ -1,5 +1,4 @@
 const LEMON_ACTIVATE_URL = "https://api.lemonsqueezy.com/v1/licenses/activate";
-const LEMON_VALIDATE_URL = "https://api.lemonsqueezy.com/v1/licenses/validate";
 const LEMON_HOST_PERMISSION = "https://api.lemonsqueezy.com/*";
 const DEMO_KEY = /^HIDEIT-PRO-[A-Z0-9]{8}$/;
 
@@ -24,18 +23,22 @@ function readEnv(value: string | undefined): string {
 }
 
 export function getLemonSqueezyStoreId(): string {
-  return readEnv(import.meta.env.VITE_LEMONSQUEEZY_STORE_ID);
+  return readEnv(import.meta.env?.VITE_LEMONSQUEEZY_STORE_ID);
 }
 
 export function getProCheckoutUrl(): string {
-  return readEnv(import.meta.env.VITE_PRO_CHECKOUT_URL);
+  return readEnv(import.meta.env?.VITE_PRO_CHECKOUT_URL);
 }
 
 export function isLiveLicensingConfigured(): boolean {
   return getLemonSqueezyStoreId().length > 0;
 }
 
-export function checkOfflineLicense(input: string): LicenseActivationResult {
+export function isDemoLicenseKey(input: string): boolean {
+  return DEMO_KEY.test(input.trim());
+}
+
+export function checkOfflineLicense(input: string, allowDemo = Boolean(import.meta.env?.DEV)): LicenseActivationResult {
   const key = input.trim();
   if (!key) {
     return {
@@ -47,7 +50,7 @@ export function checkOfflineLicense(input: string): LicenseActivationResult {
     };
   }
 
-  if (!DEMO_KEY.test(key)) {
+  if (!allowDemo || !DEMO_KEY.test(key)) {
     return {
       ok: false,
       liveVerified: false,
@@ -91,10 +94,9 @@ async function postLicense(url: string, body: Record<string, string>): Promise<L
   return payload;
 }
 
-function storeMatches(payload: LemonLicenseResponse): boolean {
-  const expected = getLemonSqueezyStoreId();
+export function storeMatches(payload: LemonLicenseResponse, expected = getLemonSqueezyStoreId()): boolean {
   const actual = payload.meta?.store_id;
-  if (!expected || actual === undefined || actual === null) return true;
+  if (!expected || actual === undefined || actual === null) return false;
   return String(actual) === expected;
 }
 
@@ -131,25 +133,13 @@ export async function activateLicense(rawKey: string): Promise<LicenseActivation
       instance_name: "HideIt",
     });
 
-    if (activated.error || activated.activated === false) {
-      const validated = await postLicense(LEMON_VALIDATE_URL, {
-        license_key: key,
-      });
-      if (validated.error || validated.valid === false || !storeMatches(validated)) {
-        return {
-          ok: false,
-          liveVerified: false,
-          key,
-          instanceId: "",
-          message: activated.error || validated.error || "This license key could not be activated.",
-        };
-      }
+    if (activated.error || activated.activated === false || !activated.instance?.id) {
       return {
-        ok: true,
-        liveVerified: true,
+        ok: false,
+        liveVerified: false,
         key,
-        instanceId: validated.instance?.id ?? "",
-        message: "License activated. Pro is unlocked on this device.",
+        instanceId: "",
+        message: activated.error || "This license key could not be activated.",
       };
     }
 

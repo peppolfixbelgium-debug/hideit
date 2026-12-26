@@ -3,7 +3,7 @@
   "name": "HideIt",
   "short_name": "HideIt",
   "version": "1.0.0",
-  "description": "Permanently hide page clutter with a click. Rules stay on your device and re-apply when you return.",
+  "description": "Hide page clutter with a click. Rules stay on your device and re-apply when the page structure still matches.",
   "minimum_chrome_version": "109",
   "icons": {
     "16": "icons/icon16.png",
@@ -24,7 +24,7 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["activeTab", "scripting", "storage"],
+  "permissions": ["scripting", "storage"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "optional_host_permissions": ["https://api.lemonsqueezy.com/*"],
   "content_scripts": [
@@ -41,7 +41,7 @@
         "default": "Alt+Shift+H",
         "mac": "Alt+Shift+H"
       },
-      "description": "Start click-to-hide"
+      "description": "Toggle click-to-hide"
     }
   }
 }
