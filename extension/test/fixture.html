@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HideIt fixture page</title>
+    <style>
+      body { font-family: Georgia, serif; margin: 0; background: #f4f1ea; color: #1f2937; }
+      header.banner { background: #111827; color: white; padding: 12px 20px; }
+      main { display: grid; grid-template-columns: 1fr 280px; gap: 24px; padding: 24px; }
+      article { background: white; padding: 24px; border-radius: 16px; }
+      aside.recommended { background: #fff7ed; padding: 16px; border-radius: 16px; }
+      .promo { position: sticky; top: 0; background: #fde68a; padding: 10px 16px; }
+      .newsletter { position: fixed; right: 20px; bottom: 20px; background: white; border: 1px solid #ddd; padding: 16px; width: 240px; }
+      .trending { margin-top: 16px; background: #eef2ff; padding: 12px; border-radius: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="promo" id="promo-banner">Limited-time offer: subscribe today</div>
+    <header class="banner">Daily Journal</header>
+    <main>
+      <article>
+        <h1>A quieter way to read the web</h1>
+        <p>This article is the content that should stay visible while clutter around it can be hidden.</p>
+        <div class="trending" id="trending-widget">Trending now: five noisy headlines</div>
+      </article>
+      <aside class="recommended" id="recommended-sidebar">
+        <h2>Recommended for you</h2>
+        <p>Story A</p>
+        <p>Story B</p>
+      </aside>
+    </main>
+    <div class="newsletter" id="newsletter-modal">
+      <strong>Join the newsletter</strong>
+      <p>Get updates in your inbox.</p>
+    </div>
+  </body>
+</html>
